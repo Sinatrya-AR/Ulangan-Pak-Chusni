@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRku — Platform Pengerjaan PR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F0F0DB;
+      --surface: #ffffff;
+      --surface2: #E1D9BC;
+      --border: #d0c9a8;
+      --accent: #30364F;
+      --accent2: #ACBAC4;
+      --text: #30364F;
+      --muted: #7a8a96;
+      --green: #4a7c59;
+      --blue: #4a6fa5;
+      --red: #c0392b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: 240px; height: 100vh;
+      background: #30364F;
+      border-right: 1px solid #3f4666;
+      display: flex; flex-direction: column;
+      padding: 24px 16px;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      color: #F0F0DB;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: #ACBAC4;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #30364F; font-size: 16px;
+    }
+    .logo-sub {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      color: #ACBAC4;
+      margin-bottom: 32px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-section { margin-bottom: 24px; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: #ACBAC4;
+      text-transform: uppercase;
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 400;
+      color: #ACBAC4;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover { background: rgba(172,186,196,0.15); color: #F0F0DB; }
+    .nav-item.active {
+      background: rgba(225,217,188,0.15);
+      color: #E1D9BC;
+      border-color: rgba(225,217,188,0.3);
+      font-weight: 500;
+    }
+    .nav-item .icon { font-size: 16px; width: 18px; text-align: center; }
+    .badge {
+      margin-left: auto;
+      background: #ACBAC4;
+      color: #30364F;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 20px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(172,186,196,0.3);
+    }
+    .user-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(172,186,196,0.15);
+      cursor: pointer;
+    }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ACBAC4, #E1D9BC);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #30364F;
+      flex-shrink: 0;
+    }
+    .user-info .name { font-size: 13px; font-weight: 500; color: #F0F0DB; }
+    .user-info .role { font-size: 11px; color: #ACBAC4; }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 240px;
+      min-height: 100vh;
+      padding: 32px 36px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .page-title span { color: #ACBAC4; }
+    .topbar-right { display: flex; gap: 12px; align-items: center; }
+
+    .search-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      width: 220px;
+    }
+    .search-bar input {
+      background: transparent; border: none; outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; color: var(--text); width: 100%;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+
+    .btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; border: none;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: #30364F;
+      color: #F0F0DB;
+    }
+    .btn-primary:hover { background: #3f4666; transform: translateY(-1px); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: #30364F; color: #30364F; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .stat-card:hover { border-color: #30364F; transform: translateY(-2px); }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.04;
+      transform: translate(20px, -20px);
+    }
+    .stat-icon { font-size: 22px; margin-bottom: 12px; }
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px; font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .stat-delta {
+      position: absolute; top: 20px; right: 16px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 20px;
+    }
+    .delta-up { background: rgba(74,124,89,0.12); color: #4a7c59; }
+    .delta-down { background: rgba(192,57,43,0.12); color: #c0392b; }
+
+    /* ── TWO COL LAYOUT ── */
+    .two-col { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+
+    /* ── PR LIST ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 700;
+    }
+    .filter-tabs { display: flex; gap: 4px; }
+    .tab {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px; font-weight: 500;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+      border: none; background: transparent;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tab.active { background: #E1D9BC; color: #30364F; }
+    .tab:hover { color: var(--text); }
+
+    /* PR ITEM */
+    .pr-item {
+      display: flex; align-items: center;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .pr-item:last-child { border-bottom: none; }
+    .pr-item:hover { background: var(--surface2); }
+
+    .subject-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    .pr-info { flex: 1; min-width: 0; }
+    .pr-title {
+      font-size: 14px; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .pr-meta { display: flex; align-items: center; gap: 10px; }
+    .pr-subject, .pr-deadline {
+      font-size: 11px; color: var(--muted);
+    }
+    .pr-deadline.soon { color: var(--accent2); }
+
+    .pr-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .status-badge {
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+    .status-todo   { background: rgba(74,111,165,0.12); color: #4a6fa5; }
+    .status-doing  { background: rgba(48,54,79,0.12); color: #30364F; }
+    .status-done   { background: rgba(74,124,89,0.12); color: #4a7c59; }
+    .status-late   { background: rgba(192,57,43,0.12); color: #c0392b; }
+
+    .priority-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .prio-high   { background: #c0392b; }
+    .prio-medium { background: #30364F; }
+    .prio-low    { background: #4a7c59; }
+
+    /* ── PROGRESS CARD ── */
+    .progress-section { display: flex; flex-direction: column; gap: 20px; }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .progress-card .card-title { margin-bottom: 16px; }
+
+    .progress-item { margin-bottom: 14px; }
+    .progress-item:last-child { margin-bottom: 0; }
+    .progress-row {
+      display: flex; justify-content: space-between;
+      font-size: 12px; margin-bottom: 6px;
+    }
+    .progress-label { font-weight: 500; }
+    .progress-pct { color: var(--muted); }
+    .progress-bar {
+      height: 6px; background: var(--surface2);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #30364F, #ACBAC4);
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* Upcoming */
+    .upcoming-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+    .date-box {
+      width: 40px; height: 40px;
+      background: var(--surface2);
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .date-day { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; line-height: 1; }
+    .date-mon { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .upcoming-info .u-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .upcoming-info .u-sub { font-size: 11px; color: var(--muted); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: none;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 32px;
+      width: 480px;
+      max-width: 95vw;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 24px;
+    }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+    .close-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--surface2);
+      border: none; cursor: pointer;
+      color: var(--muted); font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .close-btn:hover { background: var(--border); color: var(--text); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; display: block; letter-spacing: 0.3px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #30364F; }
+    .form-select option { background: var(--surface2); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #30364F;
+      color: #F0F0DB; font-weight: 600; font-size: 13px;
+      padding: 12px 20px; border-radius: 12px;
+      z-index: 1000;
+      transform: translateY(100px);
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    }
+    .toast.show { transform: translateY(0); }
+
+    /* ── HAMBURGER (mobile) ── */
+    .hamburger {
+      display: none;
+      position: fixed; top: 16px; left: 16px;
+      z-index: 200;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 36px; height: 36px;
+      align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px;
+      color: var(--muted); text-align: center;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+    .empty-text { font-size: 14px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .two-col { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px; padding-top: 64px; }
+      .hamburger { display: flex; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hamburger -->
+<div class="hamburger" id="hamburger">☰</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div>
+    <div class="logo"><div class="logo-icon">📚</div> PRku</div>
+    <div class="logo-sub">Platform Pengerjaan PR</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Utama</div>
+    <div class="nav-item active" onclick="navigate(this,'dashboard')">
+      <span class="icon">🏠</span> Dasbor
+    </div>
+    <div class="nav-item" onclick="navigate(this,'pr-list')">
+      <span class="icon">📋</span> Semua PR
+      <span class="badge" id="todo-count">0</span>
+    </div>
+    <div class="nav-item" onclick="navigate(this,'calendar')">
+      <span class="icon">📅</span> Kalender
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Mata Pelajaran</div>
+    <div class="nav-item" onclick="filterBySubject('Matematika')"><span class="icon">🔢</span> Matematika</div>
+    <div class="nav-item" onclick="filterBySubject('Fisika')"><span class="icon">⚛️</span> Fisika</div>
+    <div class="nav-item" onclick="filterBySubject('Bahasa Indonesia')"><span class="icon">📝</span> Bahasa Indonesia</div>
+    <div class="nav-item" onclick="filterBySubject('Bahasa Inggris')"><span class="icon">🌍</span> Bahasa Inggris</div>
+    <div class="nav-item" onclick="filterBySubject('Biologi')"><span class="icon">🌿</span> Biologi</div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">AS</div>
+      <div class="user-info">
+        <div class="name">Andi Susanto</div>
+        <div class="role">Kelas X IPA 2</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title">Selamat datang, <span>Andi</span> 👋</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Cari PR..." id="searchInput" oninput="filterPR()" />
+      </div>
+      <button class="btn btn-ghost" onclick="syncAllToSheets()" title="Sync semua data ke Spreadsheet">🔄 Sync</button>
+      <button class="btn btn-primary" onclick="openModal()">+ Tambah PR</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">📌</div>
+      <div class="stat-value" id="stat-total" style="color:var(--text)">0</div>
+      <div class="stat-label">Total PR</div>
+      <div class="stat-delta delta-up" id="stat-delta-total">↑ 0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-value" id="stat-todo" style="color:var(--blue)">0</div>
+      <div class="stat-label">Belum Dikerjakan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✏️</div>
+      <div class="stat-value" id="stat-doing" style="color:var(--accent)">0</div>
+      <div class="stat-label">Sedang Dikerjakan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value" id="stat-done" style="color:var(--green)">0</div>
+      <div class="stat-label">Selesai</div>
+    </div>
+  </div>
+
+  <!-- TWO COL -->
+  <div class="two-col">
+    <!-- PR LIST -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daftar PR</div>
+        <div class="filter-tabs">
+          <button class="tab active" onclick="setTab(this,'all')">Semua</button>
+          <button class="tab" onclick="setTab(this,'todo')">Belum</button>
+          <button class="tab" onclick="setTab(this,'doing')">Proses</button>
+          <button class="tab" onclick="setTab(this,'done')">Selesai</button>
+        </div>
+      </div>
+      <div id="pr-list-container"></div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="progress-section">
+      <!-- Progress per mapel -->
+      <div class="progress-card card">
+        <div class="card-title">Progress per Mapel</div>
+        <div id="subject-progress"></div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="progress-card card">
+        <div class="card-title">⚡ Deadline Terdekat</div>
+        <div id="upcoming-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL TAMBAH PR -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">📚 Tambah PR Baru</div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">JUDUL PR</label>
+      <input class="form-input" id="f-title" placeholder="Contoh: Latihan Soal Persamaan Kuadrat" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">MATA PELAJARAN</label>
+        <select class="form-select" id="f-subject">
+          <option>Matematika</option>
+          <option>Fisika</option>
+          <option>Bahasa Indonesia</option>
+          <option>Bahasa Inggris</option>
+          <option>Biologi</option>
+          <option>Kimia</option>
+          <option>Sejarah</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PRIORITAS</label>
+        <select class="form-select" id="f-priority">
+          <option value="high">🔴 Tinggi</option>
+          <option value="medium" selected>🟡 Sedang</option>
+          <option value="low">🟢 Rendah</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">DEADLINE</label>
+        <input type="date" class="form-input" id="f-deadline" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">STATUS</label>
+        <select class="form-select" id="f-status">
+          <option value="todo">Belum Dikerjakan</option>
+          <option value="doing">Sedang Dikerjakan</option>
+          <option value="done">Selesai</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">CATATAN</label>
+      <textarea class="form-textarea" id="f-note" placeholder="Catatan tambahan..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="savePR()">💾 Simpan PR</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── GOOGLE SHEETS CONFIG ──────────────────────────────────────
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzusRXCrgd3kd4JnlYSSAOY2hG_CIChXxs2Gi6D9uVUpC80VwFJhZrPmBjx61YxdwmV/exec';
+
+  // Kirim via form POST ke iframe tersembunyi — tidak kena CORS sama sekali
+  function syncToSheets(action, payload) {
+    const data = JSON.stringify({ action, ...payload });
+
+    const iframeName = '_gsFrame_' + Date.now();
+    const iframe = document.createElement('iframe');
+    iframe.name = iframeName;
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = APPS_SCRIPT_URL;
+    form.target = iframeName;
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type  = 'hidden';
+    input.name  = 'payload';
+    input.value = data;
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+
+    setTimeout(() => {
+      if (form.parentNode) form.parentNode.removeChild(form);
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }, 5000);
+
+    console.log('📤 Kirim ke Sheets:', action, payload);
+  }
+
+  // ── DATA ──
+  const SUBJECT_ICONS = {
+    'Matematika':'🔢','Fisika':'⚛️','Bahasa Indonesia':'📝',
+    'Bahasa Inggris':'🌍','Biologi':'🌿','Kimia':'🧪',
+    'Sejarah':'🏛️','Lainnya':'📚'
+  };
+  const SUBJECT_COLORS = {
+    'Matematika':'#60a5fa','Fisika':'#f87171','Bahasa Indonesia':'#4ade80',
+    'Bahasa Inggris':'#f5c842','Biologi':'#a78bfa','Kimia':'#fb923c',
+    'Sejarah':'#94a3b8','Lainnya':'#67e8f9'
+  };
+
+  let prs = JSON.parse(localStorage.getItem('prs') || '[]');
+  let editId = null;
+  let activeTab = 'all';
+  let activeSubject = null;
+
+  // Default data jika kosong
+  if (prs.length === 0) {
+    prs = [
+      { id:1, title:'Latihan Soal Integral', subject:'Matematika', priority:'high', deadline:'2025-05-02', status:'doing', note:'' },
+      { id:2, title:'Rangkuman Bab Gelombang', subject:'Fisika', priority:'medium', deadline:'2025-05-04', status:'todo', note:'' },
+      { id:3, title:'Analisis Cerpen Bung Karno', subject:'Bahasa Indonesia', priority:'low', deadline:'2025-04-30', status:'done', note:'' },
+      { id:4, title:'Percakapan Present Perfect', subject:'Bahasa Inggris', priority:'medium', deadline:'2025-05-05', status:'todo', note:'' },
+      { id:5, title:'Laporan Praktikum Sel', subject:'Biologi', priority:'high', deadline:'2025-05-01', status:'doing', note:'' },
+    ];
+    save();
+  }
+
+  function save() {
+    localStorage.setItem('prs', JSON.stringify(prs));
+  }
+
+  // ── RENDER ──
+  function render() {
+    updateStats();
+    renderPRList();
+    renderProgress();
+    renderUpcoming();
+    updateBadge();
+  }
+
+  function updateStats() {
+    const total = prs.length;
+    const todo  = prs.filter(p=>p.status==='todo').length;
+    const doing = prs.filter(p=>p.status==='doing').length;
+    const done  = prs.filter(p=>p.status==='done').length;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-todo').textContent  = todo;
+    document.getElementById('stat-doing').textContent = doing;
+    document.getElementById('stat-done').textContent  = done;
+  }
+
+  function updateBadge() {
+    const n = prs.filter(p=>p.status!=='done').length;
+    document.getElementById('todo-count').textContent = n;
+  }
+
+  function getFiltered() {
+    let list = [...prs];
+    if (activeSubject) list = list.filter(p=>p.subject===activeSubject);
+    if (activeTab==='todo')  list = list.filter(p=>p.status==='todo');
+    if (activeTab==='doing') list = list.filter(p=>p.status==='doing');
+    if (activeTab==='done')  list = list.filter(p=>p.status==='done');
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    if (q) list = list.filter(p=>p.title.toLowerCase().includes(q)||p.subject.toLowerCase().includes(q));
+    return list;
+  }
+
+  function deadlineLabel(d) {
+    if (!d) return '';
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dl = new Date(d);
+    const diff = Math.round((dl-today)/(1000*60*60*24));
+    if (diff<0) return {text:'Terlambat!', soon:true};
+    if (diff===0) return {text:'Hari ini!', soon:true};
+    if (diff===1) return {text:'Besok', soon:true};
+    return {text:`${diff} hari lagi`, soon:false};
+  }
+
+  function renderPRList() {
+    const list = getFiltered();
+    const cont = document.getElementById('pr-list-container');
+    if (list.length===0) {
+      cont.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Tidak ada PR ditemukan</div></div>`;
+      return;
+    }
+    cont.innerHTML = list.map(p => {
+      const dl = deadlineLabel(p.deadline);
+      const dlHtml = dl ? `<span class="pr-deadline${dl.soon?' soon':''}">${dl.text}</span>` : '';
+      const statusMap = { todo:'status-todo', doing:'status-doing', done:'status-done' };
+      const statusLabel = { todo:'Belum', doing:'Proses', done:'Selesai' };
+      const prioMap = { high:'prio-high', medium:'prio-medium', low:'prio-low' };
+      const subColor = SUBJECT_COLORS[p.subject]||'#888';
+      return `
+        <div class="pr-item" onclick="openEdit(${p.id})">
+          <div class="subject-icon" style="background:${subColor}20;color:${subColor}">${SUBJECT_ICONS[p.subject]||'📚'}</div>
+          <div class="pr-info">
+            <div class="pr-title">${p.title}</div>
+            <div class="pr-meta">
+              <span class="pr-subject">${p.subject}</span>
+              ${dlHtml}
+            </div>
+          </div>
+          <div class="pr-right">
+            <span class="status-badge ${statusMap[p.status]}">${statusLabel[p.status]}</span>
+            <span class="priority-dot ${prioMap[p.priority]}"></span>
+            <button onclick="event.stopPropagation();deletePR(${p.id})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;padding:4px;" title="Hapus">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderProgress() {
+    const subjects = [...new Set(prs.map(p=>p.subject))];
+    const el = document.getElementById('subject-progress');
+    if (subjects.length===0) { el.innerHTML='<div style="color:var(--muted);font-size:13px">Belum ada data</div>'; return; }
+    el.innerHTML = subjects.map(s=>{
+      const total = prs.filter(p=>p.subject===s).length;
+      const done  = prs.filter(p=>p.subject===s&&p.status==='done').length;
+      const pct   = total ? Math.round(done/total*100) : 0;
+      return `<div class="progress-item">
+        <div class="progress-row">
+          <span class="progress-label">${SUBJECT_ICONS[s]||'📚'} ${s}</span>
+          <span class="progress-pct">${done}/${total}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderUpcoming() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const sorted = prs
+      .filter(p=>p.status!=='done'&&p.deadline)
+      .sort((a,b)=>new Date(a.deadline)-new Date(b.deadline))
+      .slice(0,5);
+    const el = document.getElementById('upcoming-list');
+    if (sorted.length===0) {
+      el.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px 0">Tidak ada deadline mendatang 🎉</div>';
+      return;
+    }
+    el.innerHTML = sorted.map(p=>{
+      const d = new Date(p.deadline);
+      const day = d.getDate();
+      const mon = d.toLocaleString('id-ID',{month:'short'});
+      const subColor = SUBJECT_COLORS[p.subject]||'#888';
+      return `<div class="upcoming-item">
+        <div class="date-box"><div class="date-day">${day}</div><div class="date-mon">${mon}</div></div>
+        <div class="upcoming-info">
+          <div class="u-title">${p.title}</div>
+          <div class="u-sub" style="color:${subColor}">${p.subject}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── MODAL ──
+  function openModal() {
+    editId = null;
+    document.getElementById('modal-title').textContent = '📚 Tambah PR Baru';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-subject').value = 'Matematika';
+    document.getElementById('f-priority').value = 'medium';
+    document.getElementById('f-status').value = 'todo';
+    document.getElementById('f-deadline').value = '';
+    document.getElementById('f-note').value = '';
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function openEdit(id) {
+    const p = prs.find(x=>x.id===id);
+    if (!p) return;
+    editId = id;
+    document.getElementById('modal-title').textContent = '✏️ Edit PR';
+    document.getElementById('f-title').value = p.title;
+    document.getElementById('f-subject').value = p.subject;
+    document.getElementById('f-priority').value = p.priority;
+    document.getElementById('f-status').value = p.status;
+    document.getElementById('f-deadline').value = p.deadline||'';
+    document.getElementById('f-note').value = p.note||'';
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  async function savePR() {
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) { alert('Judul PR tidak boleh kosong!'); return; }
+    const data = {
+      title,
+      subject:  document.getElementById('f-subject').value,
+      priority: document.getElementById('f-priority').value,
+      status:   document.getElementById('f-status').value,
+      deadline: document.getElementById('f-deadline').value,
+      note:     document.getElementById('f-note').value,
+    };
+    if (editId) {
+      const idx = prs.findIndex(p=>p.id===editId);
+      prs[idx] = { ...prs[idx], ...data };
+      showToast('✅ PR berhasil diperbarui!');
+      syncToSheets('update', { id: prs[idx].id, ...data });
+    } else {
+      const newId = 'pr_' + Date.now();
+      prs.push({ id: newId, ...data });
+      showToast('🎉 PR ditambahkan & disimpan ke Spreadsheet!');
+      syncToSheets('add', { id: newId, ...data });
+    }
+    save(); closeModal(); render();
+  }
+
+  async function deletePR(id) {
+    if (!confirm('Hapus PR ini?')) return;
+    prs = prs.filter(p=>p.id!==id);
+    save(); render();
+    showToast('🗑️ PR dihapus');
+    syncToSheets('delete', { id });
+  }
+
+  // ── FILTERS ──
+  function setTab(el, tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    renderPRList();
+  }
+
+  function filterBySubject(s) {
+    activeSubject = activeSubject===s ? null : s;
+    renderPRList();
+  }
+
+  function filterPR() { renderPRList(); }
+
+  function navigate(el, page) {
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    el.classList.add('active');
+    activeSubject = null;
+    activeTab = 'all';
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelector('.tab').classList.add('active');
+    renderPRList();
+  }
+
+  // ── SYNC SEMUA KE SHEETS ──────────────────────────────────────
+  function syncAllToSheets() {
+    if (prs.length === 0) { showToast('⚠️ Tidak ada data untuk disync'); return; }
+    showToast('🔄 Menyinkronkan ' + prs.length + ' PR ke Spreadsheet...');
+    // Kirim satu per satu dengan jeda kecil agar tidak spam
+    prs.forEach((pr, i) => {
+      setTimeout(() => {
+        syncToSheets('add', {
+          id:       String(pr.id),
+          title:    pr.title,
+          subject:  pr.subject,
+          priority: pr.priority,
+          status:   pr.status,
+          deadline: pr.deadline || '',
+          note:     pr.note || ''
+        });
+        if (i === prs.length - 1) {
+          setTimeout(() => showToast('✅ Sync selesai! ' + prs.length + ' PR dikirim'), 1000);
+        }
+      }, i * 300);
+    });
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2800);
+  }
+
+  // ── MOBILE SIDEBAR ──
+  document.getElementById('hamburger').addEventListener('click',()=>{
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+  document.addEventListener('click',e=>{
+    const sb = document.getElementById('sidebar');
+    const hb = document.getElementById('hamburger');
+    if (window.innerWidth<=720 && !sb.contains(e.target) && !hb.contains(e.target)) {
+      sb.classList.remove('open');
+    }
+  });
+
+  // ── INIT ──
+  // Set default deadline to tomorrow
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById('f-deadline').valueAsDate = tomorrow;
+
+  render();
+</script>
+</body>
+</html>
